@@ -1,0 +1,33 @@
+name: Publish signed Daymark 1.9
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-daymark-1.9.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the signed build artifacts and publish the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Daymark-1.9-android.apk Daymark-1.9-linux.daymark-update Daymark-1.9-linux.deb daymark.json)
+          for file in "${files[@]}"; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/packages/v1.9/$file?ref=$GITHUB_SHA" > "$file"
+          done
+          sha256sum -c <<'SUMS'
+          cefb53b6a583d885a92d169f3e8109f6e5cdbce79dde25ea02e2b5206dd854cd  Daymark-1.9-android.apk
+          aba112127ad75c6a84ae36ad2ee7fa70a93184bbff62bd7124b0b30c0bf75ba3  Daymark-1.9-linux.daymark-update
+          7bd10f04275bfd7d152f701113d263d288ee89b390956cc2f788036c4c1cb760  Daymark-1.9-linux.deb
+          71f0b7bb04a7cc39a22a775cd15fdf6960992483be00256f93eff9d4cc682362  daymark.json
+          SUMS
+          gh release create v1.9 "${files[@]}" --draft --target "$GITHUB_SHA" --title 'Daymark 1.9' --notes 'Matching animated Focus screens on Linux and Android. Linux now includes Stopwatch, Pomodoro, Reverse Pomodoro, Single block countdown, Extended interval splits and a local screen-time chart.'
+          gh release edit v1.9 --draft=false --latest
