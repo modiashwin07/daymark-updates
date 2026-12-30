@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           files=(Daymark-1.9-android.apk Daymark-1.9-linux.daymark-update Daymark-1.9-linux.deb daymark.json)
           for file in "${files[@]}"; do
-            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/packages/v1.9/$file?ref=$GITHUB_SHA" > "$file"
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/packages/v1.9/$file" --output "$file"
           done
           sha256sum -c <<'SUMS'
           cefb53b6a583d885a92d169f3e8109f6e5cdbce79dde25ea02e2b5206dd854cd  Daymark-1.9-android.apk
