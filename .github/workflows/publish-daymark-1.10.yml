@@ -1,0 +1,33 @@
+name: Publish signed Daymark 1.10
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-daymark-1.10.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the signed build artifacts and publish the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Daymark-1.10-android.apk Daymark-1.10-linux.daymark-update Daymark-1.10-linux.deb daymark.json)
+          for file in "${files[@]}"; do
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/packages/v1.10/$file" --output "$file"
+          done
+          sha256sum -c <<'SUMS'
+          30b8279e2a622e2007253b69ce990a1bb5d047b2ecab962d2a7c0760c88e797c  Daymark-1.10-android.apk
+          54a1d90ad8034a5df54cf95585e4e6bf819a3a7a15324aeff2edceaf5fd46e09  Daymark-1.10-linux.daymark-update
+          33f23fc85a2ec13dbcfef604bb5feef7aa1ff468b855fee064a7a44771c236f9  Daymark-1.10-linux.deb
+          bfa80e23d745adcfa1cf7cf93626b46c9c16fdeda2ac9939447426dd85649eae  daymark.json
+          SUMS
+          gh release create v1.10 "${files[@]}" --draft --target "$GITHUB_SHA" --title 'Daymark 1.10' --notes 'Profile is now available on Linux and Android with browser sign-in, optional class and birthday. On Android, open Timers and select a screen-time period to see the apps used and their durations. Install the signed 1.10 APK over an older version once to enable browser sign-in and app-level usage. Screen-time details and student fields stay on the device.'
+          gh release edit v1.10 --draft=false --latest
