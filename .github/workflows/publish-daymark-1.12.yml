@@ -1,0 +1,33 @@
+name: Publish signed Daymark 1.12
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-daymark-1.12.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the signed build artifacts and publish the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Daymark-1.12-android.apk Daymark-1.12-linux.daymark-update Daymark-1.12-linux.deb daymark.json)
+          for file in "${files[@]}"; do
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/packages/v1.12/$file" --output "$file"
+          done
+          sha256sum -c <<'SUMS'
+          9703e88b72a7d079bf237f168bae6fc6c5dc60d6f4b7a221c741d173a5ffb5bb  Daymark-1.12-android.apk
+          827ee22fcd34e0b5b06faf07fddba8e7b8fc8cc5bd2c63b33d7488e08629cdf3  Daymark-1.12-linux.daymark-update
+          f8c7e4276bc64e4c00e01c0989aca829d28bc1afde44e7084d3ad3873db3ed63  Daymark-1.12-linux.deb
+          c5e6dd7f6a15b5f249d98d2d769456a4514004e4a459fdc63e82fcb5c2d96c0e  daymark.json
+          SUMS
+          gh release create v1.12 "${files[@]}" --draft --target "$GITHUB_SHA" --title 'Daymark 1.12' --notes 'Daymark 1.12 adds signed in-app updates for the Android browser sign-in page and its Firebase modules. Install this signed APK over an older copy once, then use Settings → App updates → Update now for the 1.12.1 sign-in update. The Linux packages include the updated APK.'
+          gh release edit v1.12 --draft=false --latest
