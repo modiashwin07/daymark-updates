@@ -1,0 +1,33 @@
+name: Publish signed Daymark 1.11
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-daymark-1.11.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the signed build artifacts and publish the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Daymark-1.11-android.apk Daymark-1.11-linux.daymark-update Daymark-1.11-linux.deb daymark.json)
+          for file in "${files[@]}"; do
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/packages/v1.11/$file" --output "$file"
+          done
+          sha256sum -c <<'SUMS'
+          bcde7aa5b4022a7b8346fea07ee03c457712a10c4862273a57f437fc61d33c8f  Daymark-1.11-android.apk
+          b50d9810e65a34b66e6f08c9b70622ba254f967adfb06f14cade2dcccae791b9  Daymark-1.11-linux.daymark-update
+          9c43466ddaff6637dd539196189e90a6057bb23398259434728b64caf5e24d97  Daymark-1.11-linux.deb
+          e08b24f46ddbf03468d34de131afeef0a1d9281a342f144e2a2711040b342f68  daymark.json
+          SUMS
+          gh release create v1.11 "${files[@]}" --draft --target "$GITHUB_SHA" --title 'Daymark 1.11' --notes 'Redesigned the shared browser sign-in page with an animated sunrise, password reset, clearer account errors and a retry for returning to Daymark. Existing users can sign in on another device using the same method. Linux users can update in Settings. Android users should install the signed APK over their existing copy to update the native sign-in screen.'
+          gh release edit v1.11 --draft=false --latest
