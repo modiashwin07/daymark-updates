@@ -1,0 +1,4 @@
+{
+  "signed": "{\"androidCode\":11,\"app\":\"io.daymark.Focus\",\"assets\":{\"android\":{\"sha256\":\"bcde7aa5b4022a7b8346fea07ee03c457712a10c4862273a57f437fc61d33c8f\",\"size\":226030},\"debian\":{\"sha256\":\"9c43466ddaff6637dd539196189e90a6057bb23398259434728b64caf5e24d97\",\"size\":441196},\"linux\":{\"sha256\":\"b50d9810e65a34b66e6f08c9b70622ba254f967adfb06f14cade2dcccae791b9\",\"size\":628841}},\"schema\":1,\"version\":\"1.11\"}",
+  "signature": "qzobZxXVOl2vYe9Q/OOBa6Q/2Cz78paFp5icm5ixGc8PG1gFQ9OUcYAA9V7/HzQ2iOKPyHGOU+qaMgMkcz9Tntbo9C4JBKr3mCbkPLGRKKvsX516grn9kZ+87QcDTisXSYX3JL61c3aylMRaCjgMe5KL4cVFig58Gtj+kP5iL4zjkJENRgiZioT3GSat/aQKtIv+YXpq1pC6NAmVWXWtS2ZrGeQQbRYjVKXCf7gW925qoHRWTPEaMBN6AlgJrXxu4P/B2lvqKFAAVwQhDKryewCWVxtcN4m9YGEaPK2ldQq0z4yi81CBMzbWw94n5nBTiwGz0H+R6nOeIpDakmngcw=="
+}
