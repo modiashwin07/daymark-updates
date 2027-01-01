@@ -1,0 +1,33 @@
+name: Publish signed Daymark 2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-daymark-2.0.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify the signed build artifacts and publish the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Daymark-2.0-android.apk Daymark-2.0-linux.daymark-update Daymark-2.0-linux.deb daymark.json)
+          for file in "${files[@]}"; do
+            curl --fail --location --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$GITHUB_SHA/packages/v2.0/$file" --output "$file"
+          done
+          sha256sum -c <<'SUMS'
+          17a7e171b42b3bdb06a44f9e3fafac849d2525462cde5c7faf6ea319ed691e70  Daymark-2.0-android.apk
+          b4ddf2a847bed535180d18b7271ee3cc453e5400f11a57cca8fa08e0f8194aa0  Daymark-2.0-linux.daymark-update
+          02cc611082ad9406159be19594039e37ad25bdc3994c6c075ffaf2fc07267b67  Daymark-2.0-linux.deb
+          2401d301586363f232ba4fd83b0beeed5ab90c1b261fbd43c9705f50c82a1ed8  daymark.json
+          SUMS
+          gh release create v2.0 "${files[@]}" --draft --target "$GITHUB_SHA" --title 'Daymark 2.0' --notes 'Stable version 2 for Linux and Android. Linux adds scrollable duration and daily goal controls, personalized greetings, click feedback, fullscreen focus and a per-app screen-time breakdown on X11. Includes four themes and five timer modes. The Android package uses the same signing identity as earlier public releases. A separately signed personal APK may receive the signed interface update but cannot install the public APK over itself.'
+          gh release edit v2.0 --draft=false --latest
